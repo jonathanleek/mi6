@@ -122,7 +122,8 @@ The tap repo, its token, and the first tag are on hold.
 ### Not in v2
 
 - **Accounts.** Per-set login is the daily cost. The fix needs a token
-  source. Decide after living with it.
+  source. Decide after living with it. Dropped on 2026-11-02; the design
+  says why.
 - **More layer content.** `rules/`, `agents/`, `commands/`. Wait until one
   is missed.
 - **Plugins.** Nobody has asked.

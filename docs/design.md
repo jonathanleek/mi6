@@ -563,7 +563,9 @@ sketch, so it can come back without re-deciding it.
   is no credential file to share between sets. Claude Code can take a
   long-lived token from `claude setup-token` through the environment, so a
   layer that names an account could have `mi6` export that account's token.
-  Not needed until logging in per set becomes a burden.
+  Dropped on 2026-11-02: the token can only make model requests, so a set
+  using it loses claude.ai connectors and Remote Control, and a `/login` to
+  get them back lasts one session. Logging in once per set costs less.
 - **Network contexts.** A layer that applies because of where the machine is:
   on the home network, on its VPN, or away. The general form is a layer plus
   a probe script that exits 0 when the context applies. Dropped because it is
