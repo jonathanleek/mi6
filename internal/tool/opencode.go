@@ -35,7 +35,7 @@ func (OpenCode) Env(dir string) []string {
 	}
 }
 
-// Model enforcement, verified on 2.0.25 with scripts/verify-enforcement.sh.
+// Model enforcement, verified on 2.5.1 with scripts/verify-enforcement.sh.
 // OpenCode blocks at two levels: a provider outside enabled_providers is
 // unavailable, and so is a model absent from the models map of a provider
 // the config defines. whitelist and blacklist only hide models from the
@@ -47,8 +47,9 @@ func (OpenCode) Env(dir string) []string {
 // checkout can still set what the set does not, such as a provider's
 // address, and OPENCODE_CONFIG_CONTENT is read after the set, so those are
 // refused. OpenCode 2.x also shares one background server across every
-// launch, spawned with the first launch's environment; service.json in the
-// set turns that off so each launch reads its own config.
+// launch, spawned with the first launch's environment; on 2.0.25 a second
+// set ran under the first set's config. 2.5.1 no longer does that, but
+// service.json in the set still turns the shared server off, as a guard.
 func (OpenCode) ID() models.ID { return models.KeyID }
 func (o OpenCode) Result(m *merge.Merged) *models.Result {
 	return restrict(m.Policy.Evaluate(o.Name(), o.ID()), m.OpenCode)
@@ -169,7 +170,7 @@ func translateMCP(servers map[string]any) layer.Object {
 
 // defined reports whether the config defines the provider, with an npm
 // package or a models map. Such a provider serves only the models its map
-// names, verified on 2.0.25, so the map is where the policy is enforced. A
+// names, verified on 2.5.1, so the map is where the policy is enforced. A
 // built-in provider's list comes from OpenCode and cannot be narrowed.
 func defined(cfg layer.Object, provider string) bool {
 	entry := object(object(cfg["provider"])[provider])

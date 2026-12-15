@@ -25,7 +25,7 @@ func (Claude) Env(dir string) []string {
 	return []string{"CLAUDE_CONFIG_DIR=" + dir}
 }
 
-// Model enforcement, verified on 2.1.296 with scripts/verify-enforcement.sh.
+// Model enforcement, verified on 2.1.347 with scripts/verify-enforcement.sh.
 // availableModels in the set's settings.json holds against --model, the
 // /model picker, a typed /model switch, the default, and the background
 // request of a session; enforceAvailableModels makes the default obey it.
