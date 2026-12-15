@@ -289,9 +289,11 @@ model such a provider serves; `mi6 models discover` lists them.
 Since 2.0 OpenCode runs one background server per user, registered in
 its state directory, and every launch attaches to it. The server is
 spawned with the first launch's environment, so a second set would run
-under the first set's config; verified. OpenCode reads `service.json`
-from `OPENCODE_CONFIG_DIR`, so the set carries one with `disabled: true`,
-and each launch runs its own server with its own config.
+under the first set's config; verified on 2.0.25. OpenCode reads
+`service.json` from `OPENCODE_CONFIG_DIR`, so the set carries one with
+`disabled: true`, and each launch runs its own server with its own config.
+On 2.5.1 a second set gets its own config without it; the file stays as a
+guard against the old behavior coming back.
 
 OpenCode reads its config in a fixed order, and the set's file is read
 last of the files on disk because `mi6` sets `OPENCODE_CONFIG_DIR`. So
@@ -608,6 +610,13 @@ Checked on 2026-09-23 and 2026-09-24 with Claude Code 2.1.281 and OpenCode
 - What follows the login rather than the config directory: the claude.ai
   connectors, and skills from plugins tied to the account. They appear in
   every set. Claude Code's built-in skills appear in every set too.
+- Model enforcement again on 2026-12-15, with Claude Code 2.1.347 and
+  OpenCode 2.5.1. Claude Code enforces as on 2.1.296. OpenCode enforces as
+  on 2.0.25, with two changes. `run` now applies `agent.build.model`, so an
+  agent's model reaches a model the `whitelist` hides; that needs no new
+  refusal, because every `agent.*.model` must already be allowed and a
+  defined provider's `models` map holds only allowed models. And the
+  background server no longer serves a second set the first set's config.
 - Model enforcement again on 2026-10-11, with Claude Code 2.1.296 and
   OpenCode 2.0.25, after both upgraded. Claude Code enforces as before:
   `--model opus` is replaced, the picker offers only the list, a typed

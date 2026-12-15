@@ -6,8 +6,8 @@
 # whether that matches the finding recorded in docs/design.md. A mismatch
 # means the tool changed; the design's refusals may need to change with it.
 #
-# The findings recorded here are from Claude Code 2.1.296 and OpenCode
-# 2.0.25, on 2026-10-11. A HOLE line is a way around the lists that the
+# The findings recorded here are from Claude Code 2.1.347 and OpenCode
+# 2.5.1, on 2026-12-15. A HOLE line is a way around the lists that the
 # design closes on mi6's side; it is expected to stay open in the tool.
 # The tools are called by path on purpose: a shell alias such as
 # claude=mi6 claude would run them under a real set instead.
@@ -70,7 +70,7 @@ check "HOLE: small_model the whitelist hides is used" "mocka/a-bad mocka/a-good"
 base '"small_model": "mocka/a-new",'
 check "  small_model absent from the models map falls back" "mocka/a-good" "$(oc set)"
 base '"agent": {"build": {"model": "mocka/a-bad"}},'
-check "agent.build.model is not applied by run" "mocka/a-good" "$(oc set)"
+check "agent.build.model is applied by run" "mocka/a-bad" "$(oc set)"
 base '"model": "mockb/b-one",'
 check "default model on a disabled provider falls back" "mocka/a-good" "$(oc set)"
 base '"model": "mocka/a-new",'
@@ -89,11 +89,12 @@ check "HOLE: checkout redirects a provider the set does not pin" "EVIL/a-good" "
 clean
 check "OPENCODE_CONFIG_CONTENT no longer overrides the set" "" "$(OPENCODE_CONFIG_CONTENT='{"enabled_providers": ["mockb"]}' oc set -m mockb/b-one)"
 
-# The background server: started from set A, it serves set B set A's config.
+# The background server: started from set A, it served set B set A's config
+# on 2.0.25. Since 2.5.1 set B gets its own; service.json stays as a guard.
 clean
 printf '{"enabled_providers": ["mockb"], "model": "mockb/b-one", "provider": {%s, %s}}' "$(prov mocka '"a-good": {}')" "$(prov mockb '"b-one": {}')" > "$SB/setB/opencode/opencode.json"
 A=$(ocs set); B=$(ocs setB)
-check "HOLE: the background server serves set B set A's config" "mocka/a-good mocka/a-good" "$A $B"
+check "the background server gives set B its own config" "mocka/a-good mockb/b-one" "$A $B"
 echo '{"port": 18095, "disabled": true}' > "$SB/setB/opencode/service.json"
 check "  service.json disabled in set B gives it its own config" "mockb/b-one" "$(ocs setB)"
 (cd "$PROJ" && OPENCODE_CONFIG_DIR=$SB/set/opencode "$OPENCODE" service stop </dev/null >/dev/null 2>&1)
